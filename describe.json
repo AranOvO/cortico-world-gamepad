@@ -1,0 +1,161 @@
+{
+  "tools": [
+    {
+      "name": "pad_status",
+      "description": "看虚拟手柄现在连没连上、按着哪些键、最近做过什么。第一次玩之前可以先查一眼。",
+      "parameters": { "type": "object", "properties": {} },
+      "tags": ["read"],
+      "summary": {
+        "zh": "查虚拟手柄的连接与按键状态。",
+        "en": "Checks whether the virtual pad is connected and what it is holding."
+      }
+    },
+    {
+      "name": "pad_tap",
+      "description": "轻按一个手柄键再松开：A 确认、B 返回、X/Y 互动、LB/RB、Start 菜单、方向键。用它在游戏界面里操作，不碰键鼠。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "button": {
+            "type": "string",
+            "enum": ["a", "b", "x", "y", "lb", "rb", "start", "back", "ls", "rs", "up", "down", "left", "right", "guide"],
+            "description": "要按的键"
+          },
+          "holdMs": { "type": "integer", "minimum": 20, "maximum": 10000, "description": "按住多久，默认 90ms" }
+        },
+        "required": ["button"]
+      },
+      "tags": ["act"],
+      "summary": {
+        "zh": "按一下手柄键。",
+        "en": "Presses one pad button briefly."
+      }
+    },
+    {
+      "name": "pad_hold",
+      "description": "把一个手柄键按住一段时间再自动松开：跑、蓄力、按住菜单项。默认最长 15 秒。要连续走位请用 pad_move。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "button": {
+            "type": "string",
+            "enum": ["a", "b", "x", "y", "lb", "rb", "start", "back", "ls", "rs", "up", "down", "left", "right", "guide"],
+            "description": "要按住的键"
+          },
+          "ms": { "type": "integer", "minimum": 20, "maximum": 60000, "description": "按住时长，默认 800ms" }
+        },
+        "required": ["button"]
+      },
+      "tags": ["act"],
+      "summary": {
+        "zh": "按住一个手柄键一段时间。",
+        "en": "Holds one pad button for a while."
+      }
+    },
+    {
+      "name": "pad_move",
+      "description": "推左摇杆走位：y=1 向前、y=-1 向后、x=1 向右、x=-1 向左。调用结束摇杆自动回中。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "x": { "type": "number", "minimum": -1, "maximum": 1, "description": "左右，-1..1" },
+          "y": { "type": "number", "minimum": -1, "maximum": 1, "description": "前后，-1..1，正为向前" },
+          "ms": { "type": "integer", "minimum": 50, "maximum": 10000, "description": "推多久，默认 500ms" }
+        }
+      },
+      "tags": ["act"],
+      "summary": {
+        "zh": "用左摇杆走一段。",
+        "en": "Walks with the left stick."
+      }
+    },
+    {
+      "name": "pad_look",
+      "description": "推右摇杆转视角：x=1 右转、x=-1 左转、y=1 下看、y=-1 上看。调用结束摇杆自动回中。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "x": { "type": "number", "minimum": -1, "maximum": 1, "description": "水平，-1..1，正为右转" },
+          "y": { "type": "number", "minimum": -1, "maximum": 1, "description": "垂直，-1..1，正为下看" },
+          "ms": { "type": "integer", "minimum": 50, "maximum": 10000, "description": "推多久，默认 400ms" }
+        }
+      },
+      "tags": ["act"],
+      "summary": {
+        "zh": "用右摇杆转视角。",
+        "en": "Turns the camera with the right stick."
+      }
+    },
+    {
+      "name": "pad_trigger",
+      "description": "扣左扳机或右扳机一段时间：攻击、射击、瞄准。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "side": { "type": "string", "enum": ["lt", "rt"], "description": "哪个扳机" },
+          "value": { "type": "number", "minimum": 0, "maximum": 1, "description": "扣到多深，默认 1" },
+          "ms": { "type": "integer", "minimum": 20, "maximum": 10000, "description": "扣多久，默认 300ms" }
+        },
+        "required": ["side"]
+      },
+      "tags": ["act"],
+      "summary": {
+        "zh": "扣一下扳机。",
+        "en": "Pulls a trigger."
+      }
+    },
+    {
+      "name": "pad_combo",
+      "description": "一次调用做完一串手柄动作，省得来回调用。每步是 {button/holdMs} 或 {move|look,x,y,ms} 或 {trigger,value,ms}，可以加 waitMs 停顿。最多 24 步。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "steps": {
+            "type": "array",
+            "maxItems": 24,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "button": { "type": "string", "enum": ["a", "b", "x", "y", "lb", "rb", "start", "back", "ls", "rs", "up", "down", "left", "right", "guide"] },
+                "holdMs": { "type": "integer", "minimum": 20, "maximum": 10000 },
+                "move": { "type": "boolean", "description": "用左摇杆" },
+                "look": { "type": "boolean", "description": "用右摇杆" },
+                "x": { "type": "number", "minimum": -1, "maximum": 1 },
+                "y": { "type": "number", "minimum": -1, "maximum": 1 },
+                "ms": { "type": "integer", "minimum": 20, "maximum": 10000 },
+                "trigger": { "type": "string", "enum": ["lt", "rt"] },
+                "value": { "type": "number", "minimum": 0, "maximum": 1 },
+                "waitMs": { "type": "integer", "minimum": 0, "maximum": 10000 }
+              }
+            },
+            "description": "按顺序执行的步骤"
+          },
+          "gapMs": { "type": "integer", "minimum": 0, "maximum": 2000, "description": "每步之间停顿，默认 120ms" }
+        },
+        "required": ["steps"]
+      },
+      "tags": ["act"],
+      "summary": {
+        "zh": "一口气做一串手柄动作。",
+        "en": "Runs a short sequence of pad actions in one call."
+      }
+    },
+    {
+      "name": "pad_release",
+      "description": "松开虚拟手柄上所有按住的键、摇杆回中。感觉某个键卡住时用它。",
+      "parameters": { "type": "object", "properties": {} },
+      "tags": ["act"],
+      "summary": {
+        "zh": "松开手柄上所有键。",
+        "en": "Releases everything the pad is holding."
+      }
+    }
+  ]
+}

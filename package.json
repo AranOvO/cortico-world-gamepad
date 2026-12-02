@@ -1,0 +1,63 @@
+{
+  "name": "cortico-world-gamepad",
+  "version": "0.1.1",
+  "description": "Virtual Xbox 360 pad for Coopanion: walk, turn the camera, press buttons in games that ignore injected keyboard and mouse. Requires the ViGEmBus driver (installer shipped in driver/).",
+  "type": "module",
+  "main": "./src/index.js",
+  "license": "MIT",
+  "author": "AranOvO",
+  "os": [
+    "win32"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "cortico-world",
+    "coopanion",
+    "gamepad",
+    "xinput",
+    "vigem",
+    "game-control",
+    "controller"
+  ],
+  "files": [
+    "src",
+    "dist",
+    "dll",
+    "driver",
+    "describe.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "手柄",
+    "webUiClient": "dist/webui.js",
+    "describe": "describe.json",
+    "locales": {
+      "zh": {
+        "displayName": "手柄",
+        "description": "给桌宠一个虚拟 Xbox 手柄：能走位、转视角、按 A/B/X/Y 与扳机。用在只认真实手柄、屏蔽键鼠注入的游戏里（例如《明日方舟：终末地》）。需要先装 ViGEmBus 驱动。"
+      },
+      "en": {
+        "displayName": "Gamepad",
+        "description": "A virtual Xbox 360 pad for the pet: walk, turn the camera, press buttons and triggers. Built for games that accept a real controller but ignore injected keyboard and mouse. Requires the ViGEmBus driver."
+      }
+    },
+    "tags": [
+      "game",
+      "external-setup"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AranOvO/cortico-world-gamepad.git"
+  },
+  "homepage": "https://github.com/AranOvO/cortico-world-gamepad#readme",
+  "bugs": {
+    "url": "https://github.com/AranOvO/cortico-world-gamepad/issues"
+  }
+}
