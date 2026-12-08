@@ -33,6 +33,9 @@ const TOOL_NAMES = [
 ];
 
 const BUTTON_ENUM = [...BUTTON_NAMES];
+// 扳机不是按键，但让 pad_tap / pad_hold 也能直接收 lt/rt，写起来和别的键一样。
+const TRIGGER_ENUM = ['lt', 'rt'];
+const ACTION_ENUM = [...BUTTON_NAMES, ...TRIGGER_ENUM];
 const BUTTON_DOC = '"a","b","x","y","lb","rb","start","back","ls","rs","up","down","left","right","guide"';
 
 function pause(ms, signal) {
@@ -192,6 +195,10 @@ export class GamepadWorld {
   /* ---------- operations ---------- */
 
   async tap(button, holdMs, signal) {
+    if (TRIGGER_ENUM.includes(button)) {
+      const r = await this.trigger(button, 1, holdMs, signal);
+      return { button, ms: r.ms, trigger: true };
+    }
     const pad = this.ensurePad();
     const mask = this.#maskOf(button);
     const ms = clamp(holdMs, 20, CALL_MAX_MS, this.tapMs());
@@ -204,6 +211,11 @@ export class GamepadWorld {
   }
 
   async hold(button, ms, signal) {
+    if (TRIGGER_ENUM.includes(button)) {
+      const dur = clamp(ms, 20, this.maxHoldMs(), 800);
+      const r = await this.trigger(button, 1, dur, signal);
+      return { button, ms: r.ms, capped: dur < ms, trigger: true };
+    }
     const pad = this.ensurePad();
     const mask = this.#maskOf(button);
     const cap = this.maxHoldMs();
@@ -311,7 +323,7 @@ export class GamepadWorld {
         parameters: {
           type: 'object',
           properties: {
-            button: { type: 'string', enum: BUTTON_ENUM, description: '要按的键' },
+            button: { type: 'string', enum: ACTION_ENUM, description: '要按的键；肩键 lb/rb 也是按键，扳机 lt/rt 会按到底' },
             holdMs: { type: 'integer', minimum: 20, maximum: 10000, description: '按住多久，默认 90ms；菜单里的长按用 pad_hold' },
           },
           required: ['button'],
@@ -321,7 +333,7 @@ export class GamepadWorld {
           if (why) return fail(why);
           try {
             const r = await this.tap(args?.button, args?.holdMs, signal);
-            return `按了 ${r.button}（${r.ms}ms）。`;
+            return r.trigger ? `${r.button.toUpperCase()} 按到底 ${r.ms}ms。` : `按了 ${r.button}（${r.ms}ms）。`;
           } catch (error) {
             return fail(`按键失败：${error instanceof Error ? error.message : String(error)}`);
           }
@@ -334,7 +346,7 @@ export class GamepadWorld {
         parameters: {
           type: 'object',
           properties: {
-            button: { type: 'string', enum: BUTTON_ENUM, description: '要按住的键' },
+            button: { type: 'string', enum: ACTION_ENUM, description: '要按住的键；lb/rb 肩键、lt/rt 扳机都可以' },
             ms: { type: 'integer', minimum: 20, maximum: 60000, description: '按住时长，默认 800ms' },
           },
           required: ['button'],
@@ -344,7 +356,9 @@ export class GamepadWorld {
           if (why) return fail(why);
           try {
             const r = await this.hold(args?.button, args?.ms, signal);
-            return `按住 ${r.button} ${r.ms}ms 后松开${r.capped ? `（超过上限，已截断）` : ''}。`;
+            return r.trigger
+              ? `${r.button.toUpperCase()} 按到底 ${r.ms}ms 后松开${r.capped ? '（超过上限，已截断）' : ''}。`
+              : `按住 ${r.button} ${r.ms}ms 后松开${r.capped ? `（超过上限，已截断）` : ''}。`;
           } catch (error) {
             return fail(`按住失败：${error instanceof Error ? error.message : String(error)}`);
           }
@@ -400,7 +414,7 @@ export class GamepadWorld {
       },
       {
         name: 'pad_trigger',
-        description: 'Pull the left or right trigger for a while: attack, shoot, aim, or the trigger shortcuts some games use.',
+        description: 'Pull the left or right trigger (LT/RT) to a given depth for a while: drive, sprint, aim, or the trigger shortcuts some games use. Use 1 for a full pull; pad_tap/pad_hold also accept "lt"/"rt".',
         tags: ['act'],
         parameters: {
           type: 'object',

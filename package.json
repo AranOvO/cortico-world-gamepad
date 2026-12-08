@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-gamepad",
-  "version": "0.1.2",
+  "version": "0.1.10",
   "description": "Virtual Xbox 360 pad for Coopanion: walk, turn the camera, press buttons in games that ignore injected keyboard and mouse. Requires the ViGEmBus driver (installer shipped in driver/).",
   "type": "module",
   "main": "./src/index.js",

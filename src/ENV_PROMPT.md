@@ -17,7 +17,8 @@
 - `pad_hold(button, ms)`：按住一段时间再自动松开。默认上限 {{gamepad.maxHoldSec}} 秒。
 - `pad_move(x, y, ms)`：左摇杆走位。x 正向右、y 正向前，取值 -1..1。走走停停比一次长按好，200–1200ms 一段。
 - `pad_look(x, y, ms)`：右摇杆转视角。x 正右转、y 正抬头/低头，取值 -1..1。300–800ms 差不多转 30–60°，要转更多就重复调用。
-- `pad_trigger('lt'|'rt', value, ms)`：扳机，按下时要给 0..1 的行程。
+- `pad_trigger('lt'|'rt', value, ms)`：扳机，按下时要给 0..1 的行程。油门、加速、瞄准这类"按多深"的用它；`pad_tap('lt')` / `pad_hold('rt')` 等于按到底。
+- 肩键 `lb` / `rb`：跟 ABXY 一样用 `pad_tap` / `pad_hold`，常用来切武器、切换目标、翻滚。
 - `pad_combo(steps)`：一串动作连做，最多 24 步，每步可以带 waitMs。
 - `pad_release`：松开全部按键、摇杆回中。卡住了就按它。
 
